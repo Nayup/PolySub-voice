@@ -136,3 +136,12 @@ def test_openai_speech_endpoint_caches_and_aliases_voices(client: TestClient):
 def test_localhost_host_guard_blocks_external_host(client: TestClient):
     r = client.get("/health", headers={"Host": "evil.example.com"})
     assert r.status_code == 403
+
+
+def test_voice_studio_preview_ui_renders(client: TestClient):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    assert "PolySub Voice Studio" in r.text
+    assert "Lấy ID Voice" in r.text
+

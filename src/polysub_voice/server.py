@@ -10,6 +10,7 @@ from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from . import __version__
@@ -18,6 +19,7 @@ from .cache import AudioLRUCache, CachedAudio
 from .config import Settings
 from .engines import create_engine
 from .engines.base import BaseTTSEngine, SynthesisCancelled
+from .studio_ui import STUDIO_HTML
 
 _LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "[::1]", "testserver"})
 
@@ -102,6 +104,10 @@ def create_app(settings: Optional[Settings] = None, eager_load: bool = False) ->
         if host_header and host_header not in _LOCAL_HOSTS and cfg.host in ("127.0.0.1", "localhost"):
             return Response(status_code=403, content="Forbidden host header")
         return await call_next(request)
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def voice_studio_ui():
+        return HTMLResponse(STUDIO_HTML)
 
     @app.get("/health")
     def health():

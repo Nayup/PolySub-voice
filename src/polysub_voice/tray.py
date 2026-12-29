@@ -43,6 +43,9 @@ def main() -> None:
 
     base_url = f"http://{settings.host}:{settings.port}"
 
+    def on_open_studio(_icon, _item):
+        webbrowser.open(f"{base_url}/")
+
     def on_open_docs(_icon, _item):
         webbrowser.open(f"{base_url}/docs")
 
@@ -56,6 +59,7 @@ def main() -> None:
     menu = pystray.Menu(
         pystray.MenuItem(f"PolySub Voice v{__version__} ({settings.host}:{settings.port})", None, enabled=False),
         pystray.Menu.SEPARATOR,
+        pystray.MenuItem("Open Voice Preview Studio", on_open_studio, default=True),
         pystray.MenuItem("Open API Docs", on_open_docs),
         pystray.MenuItem("Clear Audio Cache", on_clear_cache),
         pystray.Menu.SEPARATOR,
